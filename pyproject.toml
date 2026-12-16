@@ -1,0 +1,36 @@
+[project]
+name = "my-esp32-project"
+version = "0.1.0"
+description = ""
+requires-python = ">=3.13,<3.15"
+dependencies = [
+    # ESPHome (pins its own esptool and platformio versions)
+    "esphome>=2026.9",
+    # MicroPython flashing and file transfer: esptool has no version bound so it
+    # follows ESPHome's pin; add one (e.g. ">=5.3") if you drop ESPHome.
+    "esptool",
+    "mpremote>=1.29",
+]
+
+[dependency-groups]
+dev = [
+    "pre-commit",
+    "ruff",
+    # Editor completion for MicroPython's built-in modules
+    # (other chips: e.g. micropython-esp32-esp32_generic_s3-stubs)
+    "micropython-esp32-stubs",
+]
+
+[tool.uv]
+# Tooling-only project, nothing to build or install
+package = false
+
+[tool.ruff]
+target-version = "py313"
+
+[tool.ruff.lint]
+# Additional ruff rule sets:
+# I (isort): sorted + grouped imports
+# B (flake8-bugbear): capture likely bugs
+# UP (pyupgrade): rewrites old syntax into new syntax
+extend-select = ["I", "B", "UP"]

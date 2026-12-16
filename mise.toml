@@ -1,0 +1,35 @@
+[tools]
+uv = "latest"
+just = "latest"
+sops = "latest"
+age = "latest"
+
+[settings]
+# Pin the resolved tool versions in mise.lock
+lockfile = true
+# Create uv's virtual environment if missing, then activate it
+python.uv_venv_auto = "create|source"
+
+# Non-secret settings. Per-machine overrides go in mise.local.toml (gitignored).
+[env]
+ESP_PORT = "/dev/ttyUSB0"
+# esp32, esp32s2, esp32s3, esp32c3 or esp32c6
+ESP_CHIP = "esp32"
+
+# MicroPython firmware (scripts/mp-flash.sh). Pick a release on
+# https://micropython.org/download/.
+# Remove these lines if you don't use MicroPython.
+MP_FIRMWARE_URL = ""
+MP_FIRMWARE_SHA256 = ""
+# 0x1000 for esp32 and esp32s2, 0x0 for newer chips
+MP_FLASH_OFFSET = "0x1000"
+
+# Secrets: mise can only use flat SOPS files, top-level keys = env var names.
+# mise decrypts it with the age key from SOPS_AGE_KEY_FILE.
+# A missing file is skipped; a file that can't be decrypted stops mise (strict mode).
+# 1. Central secrets repo ($SECRETS_HOME). Skipped if SECRETS_HOME is not set.
+# 2. Local file in the project directory. Overrides keys from the central file.
+_.file = [
+  { path = "{{ get_env(name='SECRETS_HOME', default='') }}/secrets/projects/my-esp32-project/secrets.sops.yaml", redact = true },
+  { path = "secrets.sops.yaml", redact = true },
+]
