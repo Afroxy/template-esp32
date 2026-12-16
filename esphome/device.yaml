@@ -1,0 +1,40 @@
+# ESPHome configuration. Secrets are read from environment variables that
+# mise loads from secrets.sops.yaml, so there is no plaintext secrets.yaml.
+# Docs: https://esphome.io
+
+substitutions:
+  name: my-esp32-project
+  friendly_name: My ESP32 Project
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+
+# Other chips: set board and variant, e.g. esp32-c3-devkitm-1 / esp32c3
+# (and ESP_CHIP in mise.toml)
+esp32:
+  board: esp32dev
+  variant: esp32
+  framework:
+    type: esp-idf
+
+logger:
+
+api:
+  encryption:
+    key: !env_var ESP_API_KEY
+
+ota:
+  - platform: esphome
+    password: !env_var ESP_OTA_PASSWORD
+
+wifi:
+  ssid: !env_var WIFI_IOT_SSID
+  password: !env_var WIFI_IOT_PSK
+
+sensor:
+  - platform: wifi_signal
+    name: WiFi signal
+    update_interval: 60s
+  - platform: uptime
+    name: Uptime
