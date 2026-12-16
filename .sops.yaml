@@ -1,0 +1,11 @@
+# SOPS configuration: public keys only, safe to commit.
+# Use classic age keys (age1...). mise's built-in decryption can't read post-quantum keys (age1pq1...).
+# After changing keys here, run: sops updatekeys -y secrets.sops.yaml
+keys:
+  - &laptop age1REPLACE_WITH_LAPTOP_PUBLIC_KEY
+  - &backup age1REPLACE_WITH_OFFLINE_BACKUP_PUBLIC_KEY
+
+creation_rules:
+  - path_regex: \.sops\.(ya?ml|json|env)$
+    key_groups:
+      - age: [*laptop, *backup]
