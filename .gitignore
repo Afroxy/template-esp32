@@ -1,0 +1,37 @@
+# Default: ignore every dotfile and dot-folder, at any depth
+.*
+
+# Allowlist for dotfiles (exceptions)
+!.gitignore
+!.gitattributes
+!.editorconfig
+!.pre-commit-config.yaml
+# SOPS recipients (public keys only)
+!.sops.yaml
+
+# Hard deny: ensure to never commit, even if a rule above is loosened
+.env
+.env.*
+secrets.yaml
+secrets.json
+*.dec.*
+*.decrypted.*
+device_secrets.py
+mise.local.toml
+
+# Exceptions to the hard deny
+!.env.example
+
+# Build output
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+
+# Local folders
+firmware/
+archive/
+backup/
+scratch/
+datasheets/

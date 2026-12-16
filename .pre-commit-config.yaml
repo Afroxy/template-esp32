@@ -1,0 +1,47 @@
+# Install the hooks with `just setup`. Update pinned versions with:
+#   uv run pre-commit autoupdate
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-added-large-files
+        args: ["--maxkb=500"]
+      - id: check-merge-conflict
+      - id: detect-private-key
+
+  - repo: local
+    hooks:
+      # *.sops.* must contain SOPS metadata (config file `.sops.yaml` excluded)
+      - id: sops-encrypted
+        name: SOPS files are encrypted
+        language: system
+        files: '\.sops\.(ya?ml|json|env)$'
+        exclude: '(^|/)\.sops\.yaml$'
+        entry: >-
+          bash -c 'for f in "$@"; do
+          grep -qE "^sops:|\"sops\":|^sops_version=" "$f"
+          || { echo "Not encrypted: $f"; exit 1; }; done' --
+      # *.age must have an age header (binary or ASCII-armored)
+      - id: age-encrypted
+        name: age files are encrypted
+        language: system
+        files: '\.age$'
+        entry: >-
+          bash -c 'for f in "$@"; do
+          head -c 64 "$f" | grep -qaE "^age-encryption.org/v1|BEGIN AGE ENCRYPTED FILE"
+          || { echo "Not encrypted: $f"; exit 1; }; done' --
+      - id: ruff-check
+        name: ruff check
+        language: system
+        types: [python]
+        entry: uv run --frozen ruff check --force-exclude
+      - id: ruff-format
+        name: ruff format
+        language: system
+        types: [python]
+        entry: uv run --frozen ruff format --force-exclude --check
